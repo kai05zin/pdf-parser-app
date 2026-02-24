@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка анализа - Meditrace</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(90deg, #b026ff, #e6007e);
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: #fff; 
+            padding: 20px; 
+            color: var(--text-main); 
+        }
+
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+        }
+
+        /* Табы сверху */
+        .top-nav { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 30px; 
+        }
+        
+        .nav-card {
+            flex: 1; 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px;
+            padding: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-card:hover {
+            border-color: #b026ff;
+            transform: translateY(-2px);
+        }
+        
+        .nav-card.active { 
+            border-color: #b026ff; 
+            box-shadow: 0 0 0 1px #b026ff; 
+        }
+        
+        .icon-box { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 8px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        
+        .icon-box svg { 
+            width: 20px; 
+            height: 20px; 
+        }
+        
+        .purple-bg { 
+            background: #f5f0ff; 
+            color: #a855f7; 
+        }
+        
+        .blue-bg { 
+            background: #eff6ff; 
+            color: #3b82f6; 
+        }
+        
+        .green-bg { 
+            background: #f0fdf4; 
+            color: #22c55e; 
+        }
+        
+        .nav-text strong { 
+            display: block; 
+            font-size: 14px; 
+        }
+        
+        .nav-text span { 
+            font-size: 12px; 
+            color: var(--text-muted); 
+        }
+
+        /* Секция формы */
+        .upload-section {
+            border: 1px solid #e0e7ff; 
+            border-radius: 12px; 
+            padding: 30px;
+            margin-bottom: 20px; 
+            position: relative;
+        }
+        
+        .form-title { 
+            margin-bottom: 25px; 
+            font-weight: 800; 
+            font-size: 22px; 
+        }
+
+        .input-group { 
+            margin-bottom: 20px; 
+        }
+        
+        .input-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-size: 14px; 
+            color: var(--text-muted); 
+        }
+        
+        .input-group input {
+            width: 100%; 
+            padding: 12px 16px; 
+            border-radius: 10px;
+            border: 1px solid #f1f5f9; 
+            background: #f8fafc; 
+            outline: none; 
+            transition: 0.2s;
+        }
+        
+        .input-group input:focus { 
+            border-color: #cbd5e1; 
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 2px dashed #cbd5e1;
+            background: #f8fafc;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-input-label:hover {
+            border-color: #b026ff;
+            background: #fafaff;
+        }
+
+        .file-input-label.has-file {
+            border-color: #22c55e;
+            background: #f0fdf4;
+        }
+
+        /* Кнопки */
+        .form-actions { 
+            display: flex; 
+            gap: 15px; 
+            margin-top: 30px; 
+        }
+        
+        .btn-submit {
+            flex: 4; 
+            background: var(--primary-gradient); 
+            color: white; 
+            border: none;
+            padding: 14px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-cancel {
+            flex: 1; 
+            background: #f1f5f9; 
+            color: var(--text-main); 
+            border: none;
+            padding: 14px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            cursor: pointer;
+        }
+
+        /* Нижняя карточка */
+        .trend-analysis-card {
+            border: 1px solid #f5f3ff; 
+            background: #fafaff; 
+            border-radius: 12px;
+            padding: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+        
+        .trend-info { 
+            display: flex; 
+            gap: 15px; 
+            align-items: center; 
+        }
+        
+        .pink-bg { 
+            background: #d946ef; 
+            border-radius: 8px; 
+            padding: 10px; 
+        }
+        
+        .trend-info h3 { 
+            font-size: 18px; 
+            margin: 0; 
+        }
+        
+        .trend-info p { 
+            margin: 0; 
+            font-size: 13px; 
+            color: var(--text-muted); 
+        }
+        
+        .latest-test { 
+            text-align: right; 
+            background: white; 
+            padding: 10px 15px; 
+            border-radius: 10px; 
+            border: 1px solid #eee; 
+        }
+        
+        .latest-test small { 
+            display: block; 
+            color: var(--text-muted); 
+            font-size: 10px; 
+        }
+
+        /* Результаты анализа */
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-card {
+            border: 1px solid #e0e7ff;
+            border-radius: 12px;
+            padding: 30px;
+            background: white;
+        }
+
+        .results-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-item {
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-light);
+        }
+
+        .result-name {
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #b026ff;
+            margin-bottom: 4px;
+        }
+
+        .result-unit {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .result-reference {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 4px 8px;
+            background: white;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .status-normal {
+            color: #22c55e;
+        }
+
+        .status-warning {
+            color: #f59e0b;
+        }
+
+        .status-danger {
+            color: #ef4444;
+        }
+
+        /* График */
+        .chart-container {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* --- Health Trend Analysis Block --- */
+        .health-trend-section {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .trend-header-card {
+            background: #fdf2f8; /* Нежно-розовый фон */
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .trend-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .trend-icon-box {
+            width: 40px;
+            height: 40px;
+            background: #ec4899;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .trend-title { 
+            margin: 0; 
+            font-size: 18px; 
+            font-weight: 700; 
+            color: var(--text-main); 
+        }
+        
+        .trend-subtitle { 
+            margin: 4px 0 0 0; 
+            font-size: 13px; 
+            color: var(--text-muted); 
+        }
+
+        .trend-badge {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-align: right;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .trend-badge span { 
+            display: block; 
+            font-size: 10px; 
+            color: var(--text-muted); 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        
+        .trend-badge strong { 
+            font-size: 13px; 
+            color: var(--text-main); 
+        }
+
+        .chart-card, .details-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 250px; /* Жестко ограничиваем высоту графика */
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .section-title { 
+            margin: 0 0 20px 0; 
+            font-size: 16px; 
+            font-weight: 700; 
+        }
+
+        .change-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .change-item:last-child { 
+            margin-bottom: 0; 
+        }
+
+        .change-item.good-trend {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .change-info { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+        }
+        
+        .change-name { 
+            font-weight: 600; 
+            font-size: 14px; 
+            margin: 0; 
+        }
+        
+        .change-date { 
+            font-size: 12px; 
+            color: var(--text-muted); 
+            margin: 4px 0 0 0; 
+        }
+
+        .change-values { 
+            text-align: right; 
+        }
+        
+        .current-val { 
+            font-size: 16px; 
+            font-weight: 700; 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-end; 
+            gap: 8px; 
+            margin: 0; 
+        }
+        
+        .prev-val { 
+            font-size: 11px; 
+            color: var(--text-muted); 
+            margin: 4px 0 0 0; 
+        }
+
+        .badge-down { 
+            font-size: 11px; 
+            font-weight: 600; 
+            color: var(--text-muted); 
+            display: flex; 
+            align-items: center; 
+            gap: 2px;
+        }
+        
+        .badge-down svg { 
+            width: 12px; 
+            height: 12px; 
+        }
+
+        .badge-good { 
+            color: #16a34a; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-nav">
+            <div class="nav-card active">
+                <div class="icon-box purple-bg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"></path>
+                    </svg>
+                </div>
+                <div class="nav-text">
+                    <strong>Scan New Report</strong>
+                    <span>Upload medical analysis</span>
+                </div>
+            </div>
+            <div class="nav-card">
+                <div class="icon-box blue-bg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                </div>
+                <div class="nav-text">
+                    <strong>Health Vault</strong>
+                    <span>Browse all records</span>
+                </div>
+            </div>
+            <div class="nav-card">
+                <div class="icon-box green-bg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                </div>
+                <div class="nav-text">
+                    <strong>AI Health Coach</strong>
+                    <span>Get personalized advice</span>
+                </div>
+            </div>
+        </div>
+
+        <main class="upload-section">
+            <h2 class="form-title">Upload Medical Analysis</h2>
+            
+            <form id="analysisForm" action="/upload" method="POST" enctype="multipart/form-data">
+                <div class="input-group">
+                    <label>Test Type</label>
+                    <input type="text" name="testType" placeholder="e.g. Blood Test, Invitro" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Test Date</label>
+                    <input type="date" id="testDate" name="testDate" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Upload File (PDF)</label>
+                    <div class="file-input-wrapper">
+                        <label for="reportPdf" class="file-input-label" id="fileLabel">
+                            📄 Choose PDF file or drag it here
+                        </label>
+                        <input type="file" name="reportPdf" id="reportPdf" accept="application/pdf" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Upload Analysis</button>
+                    <button type="button" class="btn-cancel" onclick="resetForm()">Cancel</button>
+                </div>
+            </form>
+        </main>
+
+        <!-- Health Trend Analysis Block -->
+        <div class="health-trend-section" id="healthTrendSection" style="display: none;">
+            
+            <div class="trend-header-card">
+                <div class="trend-header-left">
+                    <div class="trend-icon-box">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h3.5l1.5-3 3 6 1.5-3H19"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="trend-title">Health Trend Analysis</h2>
+                        <p class="trend-subtitle">Comparing 2 blood tests from 15.07.2024 to 15.12.2024</p>
+                    </div>
+                </div>
+                <div class="trend-badge">
+                    <span>Latest Test</span>
+                    <strong>December 2024</strong>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="section-title">Biomarker Trends Over Time</h3>
+                    <div style="width: 80px; height: 24px; background: #f3f4f6; border-radius: 6px;"></div> 
+                </div>
+                
+                <div class="chart-wrapper">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="details-card">
+                <h3 class="section-title">Detailed Changes</h3>
+                
+                <div id="trendChangesList">
+                    <!-- Changes will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Результаты анализа -->
+        <div class="results-section" id="resultsSection">
+            <div class="card chart-card">
+                <h3 class="card-title">Biomarker Trends Over Time</h3>
+                <div class="chart-wrapper">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card details-card">
+                <h3 class="card-title">Detailed Changes</h3>
+                
+                <div id="testInfo" class="mb-6 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-semibold text-gray-900" id="testTypeDisplay"></h4>
+                    <p class="text-sm text-gray-600" id="testDateDisplay"></p>
+                </div>
+                
+                <div class="details-list" id="resultsGrid">
+                    <!-- Результаты будут добавлены через JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="trend-analysis-card">
+            <div class="trend-info">
+                <div class="icon-box-vibe pink-bg">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Health Trend Analysis</h3>
+                    <p>Comparing 2 blood tests from 15.07.2024 to 15.12.2024</p>
+                </div>
+            </div>
+            <div class="latest-test">
+                <small>Latest Test</small>
+                <strong>December 2024</strong>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let currentChart = null;
+
+        // Валидация даты и файла
+        document.getElementById('analysisForm').addEventListener('submit', function(e) {
+            const dateInput = document.getElementById('testDate').value;
+            const selectedDate = new Date(dateInput);
+            const today = new Date();
+
+            // Сбрасываем часы для корректного сравнения
+            today.setHours(0, 0, 0, 0);
+
+            if (selectedDate > today) {
+                e.preventDefault();
+                alert('Дата анализа не может быть в будущем!');
+                return;
+            }
+
+            const fileInput = document.getElementById('reportPdf');
+            if (fileInput.files.length > 0) {
+                const fileName = fileInput.files[0].name;
+                if (!fileName.toLowerCase().endsWith('.pdf')) {
+                    e.preventDefault();
+                    alert('Пожалуйста, загрузите файл в формате PDF');
+                }
+            }
+        });
+
+        // Устанавливаем ограничение в календаре (max date = today)
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('testDate').setAttribute('max', todayStr);
+
+        // Обновление label при выборе файла
+        document.getElementById('reportPdf').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || '';
+            const label = document.getElementById('fileLabel');
+            
+            if (fileName) {
+                label.textContent = `📄 ${fileName}`;
+                label.classList.add('has-file');
+            } else {
+                label.textContent = '📄 Choose PDF file or drag it here';
+                label.classList.remove('has-file');
+            }
+        });
+
+        // Drag and drop
+        const fileLabel = document.getElementById('fileLabel');
+        const fileInput = document.getElementById('reportPdf');
+
+        fileLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileLabel.style.borderColor = '#b026ff';
+            fileLabel.style.background = '#fafaff';
+        });
+
+        fileLabel.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            fileLabel.style.borderColor = '#cbd5e1';
+            fileLabel.style.background = '#f8fafc';
+        });
+
+        fileLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileLabel.style.borderColor = '#cbd5e1';
+            fileLabel.style.background = '#f8fafc';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                fileInput.files = files;
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            } else {
+                alert('Пожалуйста, загрузите файл в формате PDF');
+            }
+        });
+
+        // Отправка формы через AJAX
+        document.getElementById('analysisForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const submitBtn = this.querySelector('.btn-submit');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Processing...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    throw new Error(result.error || 'Ошибка загрузки');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка: ' + error.message);
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            // Показываем Health Trend Analysis блок
+            document.getElementById('healthTrendSection').style.display = 'flex';
+            
+            // Заполняем список изменений
+            const changesList = document.getElementById('trendChangesList');
+            changesList.innerHTML = '';
+            
+            data.results.forEach((result, index) => {
+                const changeItem = document.createElement('div');
+                
+                // Генерируем случайные предыдущие значения для демонстрации
+                const prevValue = result.val * (0.9 + Math.random() * 0.2);
+                const changePercent = ((result.val - prevValue) / prevValue * 100).toFixed(1);
+                const isGoodTrend = result.name === 'Cholesterol'; // Пример: холестерин улучшился
+                
+                changeItem.className = `change-item ${isGoodTrend ? 'good-trend' : ''}`;
+                changeItem.innerHTML = `
+                    <div class="change-info">
+                        <svg width="20" height="20" fill="none" stroke="${isGoodTrend ? '#10b981' : '#9ca3af'}" stroke-width="2" viewBox="0 0 24 24">
+                            ${isGoodTrend ? 
+                                '<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>' :
+                                '<path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"></path>'
+                            }
+                        </svg>
+                        <div>
+                            <p class="change-name">${result.name}</p>
+                            <p class="change-date">07/24 → 12/24</p>
+                        </div>
+                    </div>
+                    <div class="change-values">
+                        <p class="current-val">${result.val.toFixed(1)} ${result.unit} 
+                            <span class="badge-down ${isGoodTrend ? 'badge-good' : ''}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg> 
+                                ${Math.abs(changePercent)}%
+                            </span>
+                        </p>
+                        <p class="prev-val">Previous: ${prevValue.toFixed(1)} ${result.unit}</p>
+                    </div>
+                `;
+                changesList.appendChild(changeItem);
+            });
+            
+            // Строим график трендов
+            buildTrendChart(data.results);
+            
+            // Прокручиваем к результатам
+            document.getElementById('healthTrendSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getStatus(result) {
+            // Простая логика статуса
+            if (result.reference) {
+                return { text: 'Норма', class: 'normal' };
+            }
+            return { text: 'Требует внимания', class: 'warning' };
+        }
+
+        function buildTrendChart(results) {
+            // Уничтожаем старый график
+            if (currentChart) currentChart.destroy();
+            
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            // Используем реальные данные из PDF
+            const colors = ['#ec4899', '#14b8a6', '#8b5cf6', '#f59e0b', '#3b82f6', '#ef4444'];
+            const datasets = [];
+            
+            results.forEach((item, index) => {
+                if (index >= 6) return; // Максимум 6 показателей
+                
+                // Используем реальные данные из PDF
+                const currentValue = item.val;
+                
+                // Создаем исторические данные для демонстрации тренда
+                // В реальном приложении здесь будут данные из базы данных
+                const prevValue = currentValue * (0.85 + Math.random() * 0.3); // ±15% вариация
+                
+                datasets.push({
+                    label: item.name,
+                    data: [prevValue, currentValue],
+                    borderColor: colors[index % colors.length],
+                    backgroundColor: index < 2 ? colors[index % colors.length] + '20' : 'transparent',
+                    borderWidth: 2,
+                    fill: index < 2, // Только первые два с заливкой
+                    tension: 0,
+                    pointRadius: 0
+                });
+            });
+
+            // Определяем максимальное значение для шкалы Y на основе реальных данных
+            const maxValue = Math.max(...datasets.map(d => Math.max(...d.data)));
+            const yAxisMax = Math.ceil(maxValue * 1.2 / 50) * 50; // Округляем вверх до ближайших 50
+
+            // Настройки графика с реальными данными
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Previous', 'Current'], // Более понятные метки
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                boxHeight: 8,
+                                padding: 20,
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const value = context.parsed.y.toFixed(1);
+                                    const unit = results[context.datasetIndex]?.unit || '';
+                                    return `${label}: ${value} ${unit}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: yAxisMax,
+                            ticks: { 
+                                stepSize: yAxisMax / 4, 
+                                color: '#9ca3af', 
+                                font: { size: 10 } 
+                            },
+                            border: { display: false },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: {
+                            ticks: { color: '#9ca3af', font: { size: 11 } },
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('analysisForm').reset();
+            document.getElementById('fileLabel').textContent = '📄 Choose PDF file or drag it here';
+            document.getElementById('fileLabel').classList.remove('has-file');
+            document.getElementById('healthTrendSection').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
